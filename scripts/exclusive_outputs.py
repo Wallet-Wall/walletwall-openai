@@ -1,16 +1,18 @@
-"""Exclusive creation of a release archive and its SHA-512 sidecar, with cleanup limited to what one run created.
+"""Exclusive creation of a release archive and its SHA-512 sidecar, with cleanup aimed at what one run created.
 
-write_new_files() creates each output with exclusive creation, so a file that already exists at an output path is never
-opened for writing, replaced or removed. If creating or writing an output fails, every handle is closed before cleanup
-starts. Each output the run created is then removed only while its path still names that file: the device and inode
-recorded through the handle that created it. Every removal, and every file left behind with its reason, is reported on
-standard error, and the original error is raised again.
+write_new_files() creates each output with exclusive creation, so it never opens for writing or replaces a file that
+already exists at an output path. If creating or writing an output fails, every handle is closed before cleanup starts.
+The run then tries to remove each output it created, and only if a check made just before the removal finds that the
+path still names that file: the device and inode recorded through the handle that created it. Each removal, and each
+file left behind with its reason, is reported on standard error as far as standard error can be written; a report that
+cannot be written stops neither the cleanup nor the original error, which is raised again.
 
-Limits. This is not a transaction: the outputs are created one after the other and never appear together atomically. A
-process that changes the output folder while cleanup runs can race the identity check and the removal: a file moved
-into place between the two could be removed, or this run's file left behind. If the packager is ended abruptly (killed,
-crashed, or the machine stops), no cleanup runs, and a partial archive, or a missing or partial sidecar, can remain.
-Verify every archive against its sidecar, and delete the outputs of an interrupted run by hand.
+Limits. This is not a transaction: the outputs are created one after the other and never appear together atomically.
+The identity check narrows, but cannot close, the window in which another process changing the output folder can race
+the removal: a file moved into place between the check and the removal could be removed, and this run's file could be
+left behind. If the packager is ended abruptly (killed, crashed, or the machine stops), no cleanup runs, and a partial
+archive, or a missing or partial sidecar, can remain. Verify every archive against its sidecar, and delete the outputs
+of an interrupted run by hand.
 """
 import os
 import stat
@@ -64,4 +66,8 @@ def _remove_created(created):
 
 
 def _report(message):
-    print(message, file=sys.stderr)
+    # Best effort: a report that cannot be written must not stop the cleanup or replace the original error.
+    try:
+        print(message, file=sys.stderr)
+    except Exception:
+        pass

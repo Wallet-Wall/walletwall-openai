@@ -57,16 +57,19 @@ same configuration, whose values appear in the archive's `plugin.json` and
 `mcp.json`, and compare the SHA-512.
 
 The packager writes the ZIP and then its sidecar, each only where no file
-exists yet; it never replaces or removes a file it did not create. If a step
-fails, it removes the files it created in that run, but only while each path
-still names the file it created. It reports every removal and every file it
-leaves, then stops with the original error. This is not a transaction: the
-two files never appear together atomically, another process changing the
-folder at the same moment can race the cleanup, and a run that is killed,
-crashes or loses power gets no cleanup and can leave a partial ZIP or no
-sidecar. Check every ZIP against its sidecar, and delete the outputs of an
-interrupted run by hand. `scripts/host-package.py` writes the host archive
-and its sidecar the same way.
+exists yet, so it never overwrites a file. If a step fails, it tries to
+remove the files it created in that run. Just before each removal it checks
+that the path still names the file it created, and otherwise leaves the
+file in place. That check narrows, but cannot close, the window in which
+another process changing the folder could put a different file at that
+path: such a file could still be removed, and this run's file could be left
+behind. The packager reports each removal and each file it leaves on
+standard error when it can, then stops with the original error. This is not
+a transaction: the two files never appear together atomically, and a run
+that is killed, crashes or loses power gets no cleanup and can leave a
+partial ZIP or no sidecar. Check every ZIP against its sidecar, and delete
+the outputs of an interrupted run by hand. `scripts/host-package.py` writes
+the host archive and its sidecar the same way.
 
 ## Owner-controlled portal checklist
 

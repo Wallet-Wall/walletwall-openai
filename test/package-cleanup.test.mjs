@@ -41,7 +41,7 @@ def fail_writing(target, before=None):
 
 if scenario == "archive-write-fails":
     fail_writing(first)
-elif scenario in ("sidecar-write-fails", "archive-replaced", "removal-fails"):
+elif scenario in ("sidecar-write-fails", "archive-replaced", "removal-fails", "report-fails"):
     before = None
     if scenario == "archive-replaced":
         (folder / "replacement").write_bytes(b"replacement")
@@ -53,11 +53,20 @@ elif scenario in ("sidecar-write-fails", "archive-replaced", "removal-fails"):
                 raise PermissionError(errno.EACCES, "simulated removal failure")
             return real_unlink(self, *args, **kwargs)
         pathlib.Path.unlink = unlink
+    if scenario == "report-fails":
+        class BrokenStderr:
+            """Standard error that cannot be written, as with a closed pipe."""
+            def write(self, text):
+                raise OSError(errno.EPIPE, "simulated report failure")
+            def flush(self):
+                pass
+        sys.stderr = BrokenStderr()
 error = None
 try:
     write_new_files([(first, b"archive bytes"), (second, b"digest  archive.bin\\n")])
 except BaseException as raised:
     error = f"{type(raised).__name__}: {raised}"
+sys.stderr = sys.__stderr__
 print(json.dumps({"error": error, "files": {p.name: p.read_bytes().decode("latin-1") for p in sorted(folder.iterdir())}}))
 `;
 
@@ -122,6 +131,11 @@ test("a removal that fails is reported, and the original error is still the one 
     files: { "archive.bin": "archive bytes" },
     report: `${removed("archive.bin.sha512")}\narchive.bin was created by this run but could not be removed (simulated removal failure); delete it by hand.\n`,
   });
+});
+
+test("a report that cannot be written neither stops the cleanup nor replaces the original error", async () => {
+  const run = await scenario("report-fails");
+  assert.deepEqual(run, { error: enospc, files: {}, report: "" });
 });
 
 // The packagers themselves, on the conflict that left the archive behind on Windows: an existing sidecar.
