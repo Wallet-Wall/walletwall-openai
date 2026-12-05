@@ -52,7 +52,8 @@ test("scripts/package.py writes the same ZIP and SHA-512 sidecar in Python's UTF
     for (const [mode, { args, env }] of Object.entries(modes)) {
       await mkdir(join(dir, mode));
       const zip = join(dir, mode, "walletwall-openai.zip");
-      const run = spawnSync("python3", [...args, "-c", release, join(root, "scripts"), join(dir, "release.json"), zip], {
+      // -B: importing the packager must not leave scripts/__pycache__ in the checkout that is packaged.
+      const run = spawnSync("python3", ["-B", ...args, "-c", release, join(root, "scripts"), join(dir, "release.json"), zip], {
         cwd: dir,
         env: { ...process.env, ...env },
         encoding: "utf8",
