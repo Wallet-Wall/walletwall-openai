@@ -6,7 +6,10 @@ host with ingress closed to public traffic during setup.
 ## Stage and verify
 
 1. Verify the host archive SHA-512 sidecar and compiled handler digest.
-   Extract the reviewed archive into a versioned, root-owned directory
+   Never use an archive that fails the check. One without its sidecar may
+   come from a failed or interrupted packaging run (see the cleanup limits
+   in [submission.md](submission.md#package-commands)): delete it and
+   package again. Extract the reviewed archive into a versioned, root-owned directory
    and point `/opt/walletwall/current` at it. Install a supported,
    checksum-verified Node.js 24 binary at `/opt/walletwall/node/bin/node`.
    The service user needs read and execute access to the release tree.

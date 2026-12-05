@@ -11,6 +11,8 @@ import subprocess
 from urllib.parse import quote, urlsplit
 import zipfile
 
+from exclusive_outputs import write_new_files
+
 FIXTURES = (
     "conflict-CNF-002.json",
     "normalize-balance.json",
@@ -183,14 +185,10 @@ def main():
         return
     digest = hashlib.sha512(encoded).hexdigest()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("xb") as stream:
-        try:
-            stream.write(encoded)
-            with args.out.with_suffix(".zip.sha512").open("x", encoding="utf-8", newline="\n") as sidecar:
-                sidecar.write(f"{digest}  {args.out.name}\n")
-        except BaseException:
-            args.out.unlink()
-            raise
+    write_new_files([
+        (args.out, encoded),
+        (args.out.with_suffix(".zip.sha512"), f"{digest}  {args.out.name}\n".encode("utf-8")),
+    ])
     print(f"Created {args.out.name} and SHA-512 record.")
 
 
