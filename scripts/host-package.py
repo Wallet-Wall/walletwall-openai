@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import tarfile
 
+from exclusive_outputs import write_new_files
+
 FILES = (
     "LICENSE",
     "NOTICE",
@@ -66,15 +68,10 @@ def main():
         return
 
     output = selected.out
-    sidecar = output.with_name(output.name + ".sha512")
-    with output.open("xb") as handle:
-        try:
-            handle.write(payload)
-            with sidecar.open("x", encoding="utf-8", newline="\n") as checksum:
-                checksum.write(f"{digest}  {output.name}\n")
-        except BaseException:
-            output.unlink()
-            raise
+    write_new_files([
+        (output, payload),
+        (output.with_name(output.name + ".sha512"), f"{digest}  {output.name}\n".encode("utf-8")),
+    ])
     print(f"Wrote {output.name} and its SHA-512 sidecar.")
 
 
