@@ -74,3 +74,49 @@ test("scripts/package.py writes the same ZIP and SHA-512 sidecar in Python's UTF
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+// scripts/host-package.py reads every input as bytes, so only its sidecar depends on the platform's text handling.
+const hostArchive = "walletwall-openai-host.tar.gz";
+const hostPackage = (out, { args, env } = modes.utf8) =>
+  spawnSync("python3", [...args, join(root, "scripts", "host-package.py"), "--out", out], {
+    cwd: root,
+    env: { ...process.env, ...env },
+    encoding: "utf8",
+  });
+
+test("scripts/host-package.py writes the same archive and one LF-terminated SHA-512 sidecar in Python's UTF-8 mode and under a legacy locale encoding", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "walletwall-host-package-"));
+  try {
+    const outputs = {};
+    for (const [mode, settings] of Object.entries(modes)) {
+      await mkdir(join(dir, mode));
+      const out = join(dir, mode, hostArchive);
+      const run = hostPackage(out, settings);
+      assert.equal(run.status, 0, `${mode}: ${run.stdout}${run.stderr}`);
+      outputs[mode] = { archive: await readFile(out), sidecar: await readFile(`${out}.sha512`) };
+    }
+    assert.ok(outputs.legacy.archive.equals(outputs.utf8.archive), "the archive bytes depend on the locale encoding");
+    const line = `${createHash("sha512").update(outputs.utf8.archive).digest("hex")}  ${hostArchive}\n`;
+    assert.equal(outputs.utf8.sidecar.toString("latin1"), line);
+    assert.equal(outputs.legacy.sidecar.toString("latin1"), line);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("scripts/host-package.py never overwrites: an existing archive or sidecar stops it and is left as it was", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "walletwall-host-package-"));
+  try {
+    const archive = join(dir, hostArchive);
+    await writeFile(archive, "existing archive\n");
+    assert.notEqual(hostPackage(archive).status, 0, "an existing archive must stop the run");
+    assert.equal(await readFile(archive, "utf8"), "existing archive\n");
+    await assert.rejects(readFile(`${archive}.sha512`), { code: "ENOENT" });
+    const other = join(dir, "other.tar.gz");
+    await writeFile(`${other}.sha512`, "existing sidecar\n");
+    assert.notEqual(hostPackage(other).status, 0, "an existing sidecar must stop the run");
+    assert.equal(await readFile(`${other}.sha512`, "utf8"), "existing sidecar\n");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

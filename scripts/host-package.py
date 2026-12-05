@@ -70,7 +70,7 @@ def main():
     with output.open("xb") as handle:
         try:
             handle.write(payload)
-            with sidecar.open("x") as checksum:
+            with sidecar.open("x", encoding="utf-8", newline="\n") as checksum:
                 checksum.write(f"{digest}  {output.name}\n")
         except BaseException:
             output.unlink()
