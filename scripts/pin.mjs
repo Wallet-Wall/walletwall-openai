@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { pinnedObjectMatches, sha512 } from "./pinned-object.mjs";
 
 const pin = JSON.parse(readFileSync("upstream.json", "utf8"));
 const cache = resolve(".upstream");
@@ -41,7 +42,6 @@ const paths = [
 const bundle = "plugin/server/walletwall-mcp.mjs";
 const skill = "plugin/skills/vault-readiness/SKILL.md";
 const icon = "docs/claude-directory/icon.png";
-const sha512 = (bytes) => createHash("sha512").update(bytes).digest("hex");
 const read = (path) => git(["show", pin.commit + ":" + path]);
 const blob = (path) => git(["rev-parse", pin.commit + ":" + path]).toString().trim();
 
@@ -49,7 +49,9 @@ if (blob(bundle) !== pin.engineBlob || sha512(read(bundle)) !== pin.engineSha512
     !read("security/bundle.sha512").toString().startsWith(pin.engineSha512 + "  ")) {
   throw Error("Pinned engine integrity mismatch.");
 }
-if (blob(skill) !== pin.skillBlob || sha512(read(icon)) !== pin.iconSha512) {
+// The skill's Git object id (provenance) and the SHA-512 of its bytes (content) are both required: see pinned-object.mjs.
+if (!pinnedObjectMatches({ blob, read }, skill, { blob: pin.skillBlob, sha512: pin.skillSha512 }) ||
+    sha512(read(icon)) !== pin.iconSha512) {
   throw Error("Pinned skill or icon integrity mismatch.");
 }
 
