@@ -48,6 +48,14 @@ and SHA-512 sidecar. Keep the existing private plugin package separate.
 npm run package -- --release-config /path/to/approved-release.json --out dist/walletwall-openai-0.2.0.zip
 ```
 
+Package only from a clean checkout of the reviewed commit on `main`, with
+no local changes (`git status --porcelain` prints nothing). Record that
+commit's full SHA beside the ZIP's SHA-512, the value in its sidecar, with
+the release approval. With both, anyone can check the archive with
+`sha512sum -c` on the sidecar, and can rebuild it from that commit with the
+same configuration, whose values appear in the archive's `plugin.json` and
+`mcp.json`, and compare the SHA-512.
+
 ## Owner-controlled portal checklist
 
 1. Approve infrastructure, DNS, spend, network protection, runtime metrics
