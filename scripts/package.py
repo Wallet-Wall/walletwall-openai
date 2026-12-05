@@ -65,12 +65,12 @@ def manifest(config, check=False):
     if not isinstance(developer, str) or not developer.strip() or len(developer) > 80 or not developer.isprintable():
         raise ValueError("A verified developer display name is required.")
 
-    plugin = json.loads(Path("plugin/plugin.json").read_text())
+    plugin = json.loads(Path("plugin/plugin.json").read_text(encoding="utf-8"))
     ext = plugin["extensions"]["com.openai"]
     ext["interface"].update({key: config[key] for key in LISTING_URLS})
     ext["interface"]["developerName"] = developer
     ext["review"]["demo_recording_url"] = config["demo_url"]
-    cases = json.loads(Path("plugin/review-cases.json").read_text())
+    cases = json.loads(Path("plugin/review-cases.json").read_text(encoding="utf-8"))
     for group, count in (("positive", 5), ("negative", 3)):
         if len(cases[group]) != count:
             raise ValueError("Wrong number of review cases.")
@@ -167,7 +167,7 @@ def main():
         else:
             raise ValueError("Release mode accepted a reserved hostname.")
     elif args.release_config and args.out and args.out.suffix == ".zip":
-        config = json.loads(args.release_config.read_text())
+        config = json.loads(args.release_config.read_text(encoding="utf-8"))
     else:
         parser.error("Use --check, or provide --release-config and a .zip --out.")
 
@@ -186,7 +186,7 @@ def main():
     with args.out.open("xb") as stream:
         try:
             stream.write(encoded)
-            with args.out.with_suffix(".zip.sha512").open("x") as sidecar:
+            with args.out.with_suffix(".zip.sha512").open("x", encoding="utf-8", newline="\n") as sidecar:
                 sidecar.write(f"{digest}  {args.out.name}\n")
         except BaseException:
             args.out.unlink()
