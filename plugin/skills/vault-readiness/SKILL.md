@@ -25,6 +25,10 @@ When assembling WWEP input, use the pinned evidence and claim schemas in
 [the reference files](references/) or their `walletwall://schemas/evidence` and
 `walletwall://schemas/claims` resources where the host exposes them. The
 established and incomplete examples are synthetic and illustrate the contract.
+`references/schemas-claims.json` and the complete examples
+`references/examples-vault-readiness-established.json` and
+`references/examples-vault-readiness-not-established.json`, each with its
+expected result, are the server's resources byte for byte.
 
 Report `CRITERIA_MET`, `CRITERIA_NOT_MET`, or `NOT_ESTABLISHED` exactly as
 returned. Include the material criteria, blockers, limitations, conflicts,

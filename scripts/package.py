@@ -22,6 +22,13 @@ FIXTURES = (
     "wwep-claims.json",
     "wwep-evidence.schema.json",
 )
+# The upstream vault-readiness skill's reference files: the exact bytes the server serves for the resources that skill
+# names. scripts/fixtures.mjs writes them to dist/skill-references/ only after comparing each with the built engine.
+SKILL_REFERENCES = (
+    "examples-vault-readiness-established.json",
+    "examples-vault-readiness-not-established.json",
+    "schemas-claims.json",
+)
 LISTING_URLS = ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL")
 CONFIG_KEYS = ("mcp_url", "demo_url", "fixtures_url", "developer_name", *LISTING_URLS)
 PUBLIC_FIELDS = {
@@ -126,7 +133,13 @@ def contents(pair):
             "skills/vault-readiness/references/" + name: (Path("dist/fixtures") / name).read_bytes()
             for name in FIXTURES
         },
+        **{
+            "skills/vault-readiness/references/" + name: (Path("dist/skill-references") / name).read_bytes()
+            for name in SKILL_REFERENCES
+        },
     }
+    if set(FIXTURES) & set(SKILL_REFERENCES):
+        raise ValueError("A review fixture and an upstream skill reference share a name.")
     secrets = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[psoaur]_[A-Za-z0-9]{28,}|sk-[A-Za-z0-9_-]{24,}|AKIA[0-9A-Z]{16}")
     for path, data in files.items():
         if path != ICON_PATH and secrets.search(data):

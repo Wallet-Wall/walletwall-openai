@@ -30,7 +30,7 @@ const developer = "Éditeur vérifié";
 test("scripts/package.py writes the same ZIP and SHA-512 sidecar in Python's UTF-8 mode and under a legacy locale encoding", async () => {
   const dir = await mkdtemp(join(tmpdir(), "walletwall-package-"));
   try {
-    for (const path of ["plugin", "dist/fixtures", ".upstream/source/docs/claude-directory/icon.png", "upstream.json", "LICENSE", "NOTICE", "TRADEMARKS.md"]) {
+    for (const path of ["plugin", "dist/fixtures", "dist/skill-references", ".upstream/source/docs/claude-directory/icon.png", "upstream.json", "LICENSE", "NOTICE", "TRADEMARKS.md"]) {
       await cp(join(root, path), join(dir, path), { recursive: true });
     }
     // Non-ASCII text in every file the packager reads as text, so that a decoding difference cannot hide.

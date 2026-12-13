@@ -27,8 +27,8 @@ npm start
 The build fetches an exact Copilot commit and verifies the engine, skill and icon
 before extracting source. To use an existing checkout containing the pin, set
 `WALLETWALL_COPILOT_DIR` to that checkout. The build reads Git objects at the pin.
-It writes the isolated HTTP handler, fixture files, integrity inventory and
-dependency notices to `dist/`. The finished handler contains no runtime source
+It writes the isolated HTTP handler, fixture files, the upstream skill's
+reference files, integrity inventory and dependency notices to `dist/`. The finished handler contains no runtime source
 download, evidence provider or database connection.
 
 `npm start` listens on `127.0.0.1:3000/mcp`. Use the MCP Inspector or another
