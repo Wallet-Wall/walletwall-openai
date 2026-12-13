@@ -6,6 +6,9 @@ import { after, before, test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { createServer } from "../.upstream/source/packages/mcp/src/server.ts";
+import { manyLimitationsReadiness } from "./support/many-limitations.mjs";
 
 const expectedTools = [
   "resolve_asset", "normalize_observation", "inspect_evidence",
@@ -75,15 +78,50 @@ test("MCP connects, discovers exactly six schema-bearing tools and enumerates id
   const [local, remote] = await Promise.all([stdio.listTools(), http.listTools()]);
   assert.deepEqual(remote.tools.map((tool) => tool.name), expectedTools);
   assert.equal(http.getServerVersion().version, stdio.getServerVersion().version);
-  for (const [index, { outputSchema, ...tool }] of remote.tools.entries()) {
-    assert.equal(outputSchema.type, "object");
-    assert.equal(outputSchema.additionalProperties, false);
-    assert.deepEqual(tool, local.tools[index]);
+  // The adapter serves the engine's own server, so every tool definition, output contract included, equals stdio's.
+  assert.deepEqual(remote.tools, local.tools);
+  for (const tool of remote.tools) {
+    assert.equal(tool.outputSchema.type, "object");
+    assert.equal(tool.outputSchema.additionalProperties, false);
     assert.equal(tool.annotations.readOnlyHint, true);
     assert.equal(tool.annotations.destructiveHint, false);
     assert.equal(tool.annotations.openWorldHint, false);
   }
   assert.deepEqual(await http.listResources(), await stdio.listResources());
+});
+
+test("the hosted instructions are the engine's remote profile", async () => {
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await createServer({ deployment: "remote" }).connect(b);
+  const profile = new Client({ name: "walletwall-profile-test", version: "1" });
+  await profile.connect(a);
+  const remote = profile.getInstructions();
+  await profile.close();
+  assert.equal(http.getInstructions(), remote);
+  assert.doesNotMatch(remote, /\blocal\b/i);
+  assert.notEqual(remote, stdio.getInstructions());
+});
+
+test("an unknown resource is answered with the MCP resource-not-found error, as over stdio", async () => {
+  const uri = "walletwall://unknown/resource";
+  const failure = async (client) => {
+    try {
+      await client.readResource({ uri });
+    } catch (error) {
+      return { code: error.code, message: error.message };
+    }
+    return "no error";
+  };
+  const [remote, local] = await Promise.all([failure(http), failure(stdio)]);
+  assert.equal(remote.code, -32002);
+  assert.match(remote.message, /Resource not found\.$/);
+  assert.deepEqual(remote, local);
+});
+
+test("a readiness result carrying more than 32 limitation codes is returned as over stdio", async () => {
+  const result = await parity("assess_vault_readiness", manyLimitationsReadiness());
+  assert.equal(result.classification, "NOT_ESTABLISHED");
+  assert.ok(result.suggestedAssertion.limitations.length > 32);
 });
 
 test("P1 exact deployment and symbol-only candidates", async () => {
