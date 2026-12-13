@@ -1,11 +1,13 @@
 # Remote MCP architecture and threat model
 
 The Copilot commit in [upstream.json](../upstream.json) owns the evidence contracts,
-tool handlers, policy, registry, canonicalization and reference resources.
-The adapter publishes the same input schema and result for each successful call.
-It validates the output against a strict JSON Schema contract derived from the
-pinned result types and existing upstream validators. The result is returned
-as produced by the engine. Input, tool and internal errors fail closed.
+tool handlers, policy, registry, canonicalization, reference resources and the
+MCP server itself: each tool's declared output contract and the instructions for
+a remote deployment. The adapter serves that server in its remote profile, so
+every call returns the same result, and every tool declares the same input and
+output schemas, as the stdio distributions. The engine returns a result only if
+it matches the tool's output contract. Input, tool, contract and internal errors
+fail closed.
 
 ## Request and data flow
 
@@ -64,4 +66,4 @@ reporting must be verified before publishing the cloud privacy notice.
 
 [MCP transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) ·
 [OpenAI security and privacy](https://developers.openai.com/plugins/guides/security-privacy) ·
-[Copilot dependency policy](https://github.com/Wallet-Wall/walletwall-copilot/blob/0e372193e2e595815535ef28ab39482591c767f6/docs/DEPENDENCY_POLICY.md)
+[Copilot dependency policy](https://github.com/Wallet-Wall/walletwall-copilot/blob/c465aa7f16c8d330063cbe8b5ea4001ae806add2/docs/DEPENDENCY_POLICY.md)

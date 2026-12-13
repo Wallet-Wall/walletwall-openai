@@ -3,10 +3,10 @@ import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { callTool } from "../.upstream/source/packages/mcp/src/tools.ts";
 import { maximumEvidence } from "./support/maximum-evidence.mjs";
-import { validOutput } from "../src/output.mjs";
+import { checkToolOutput } from "../.upstream/source/packages/mcp/src/output.ts";
 import { createHandler, limits } from "../dist/handler.mjs";
 
-test("all 115 published conformance vectors stay inside the adapter output contracts", async () => {
+test("all 115 published conformance vectors stay inside the engine's declared output contracts", async () => {
   const root = new URL("../.upstream/source/conformance/", import.meta.url);
   let count = 0;
   let validated = 0;
@@ -23,7 +23,7 @@ test("all 115 published conformance vectors stay inside the adapter output contr
       for (const [tool, args] of calls) {
         const outcome = callTool(tool, args);
         if (outcome.ok) {
-          assert.ok(validOutput(tool, outcome.result), name + " " + tool);
+          assert.ok(checkToolOutput(tool, outcome.result), name + " " + tool);
           validated++;
         }
       }
