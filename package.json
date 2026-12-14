@@ -9,6 +9,7 @@
   },
   "scripts": {
     "pin": "node scripts/pin.mjs",
+    "skill:guidance": "node scripts/skill-guidance.mjs",
     "build": "npm run pin && node scripts/build.mjs && node scripts/fixtures.mjs",
     "test": "node --test test/*.test.mjs",
     "package": "node scripts/package-schemas.mjs && python3 scripts/package.py",

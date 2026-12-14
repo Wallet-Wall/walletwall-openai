@@ -28,7 +28,9 @@ The build fetches an exact Copilot commit and verifies the engine, skill and ico
 before extracting source. To use an existing checkout containing the pin, set
 `WALLETWALL_COPILOT_DIR` to that checkout. The build reads Git objects at the pin.
 It writes the isolated HTTP handler, fixture files, the upstream skill's
-reference files, integrity inventory and dependency notices to `dist/`. The finished handler contains no runtime source
+reference files, integrity inventory and dependency notices to `dist/`. The
+skill's Boundaries block is the pinned engine's shared guidance in its remote
+variant: after a repin, run `npm run skill:guidance`; a test refuses drift. The finished handler contains no runtime source
 download, evidence provider or database connection.
 
 `npm start` listens on `127.0.0.1:3000/mcp`. Use the MCP Inspector or another
