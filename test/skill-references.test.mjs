@@ -50,6 +50,15 @@ test("each upstream skill reference is, byte for byte, the pinned upstream file 
   }
 });
 
+test("the claims schema ships once, as the exact served bytes: the re-serialized fixture copy is retired", () => {
+  assert.ok(references.includes("schemas-claims.json"));
+  assert.ok(!fixtures.includes("wwep-claims.json"));
+  assert.deepEqual([...fixtures].sort(), [
+    "conflict-CNF-002.json", "normalize-balance.json", "provenance-label.json",
+    "readiness-established.json", "readiness-incomplete.json", "wwep-evidence.schema.json",
+  ]);
+});
+
 test("review fixtures stay separate from upstream references, and the adapted skill names every upstream reference", async () => {
   assert.deepEqual(fixtures.filter((name) => references.includes(name)), []);
   const cases = JSON.parse(await readFile(join(root, "plugin", "review-cases.json"), "utf8"));

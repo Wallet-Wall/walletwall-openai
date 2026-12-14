@@ -19,7 +19,6 @@ FIXTURES = (
     "provenance-label.json",
     "readiness-established.json",
     "readiness-incomplete.json",
-    "wwep-claims.json",
     "wwep-evidence.schema.json",
 )
 # The upstream vault-readiness skill's reference files: the exact bytes the server serves for the resources that skill

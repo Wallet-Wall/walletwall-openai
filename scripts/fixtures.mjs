@@ -47,7 +47,6 @@ await write("conflict-CNF-002.json", { bundle: conflict.bundle, evaluatedAt: con
 await write("normalize-balance.json", [draft, { ...draft, id: "obs-normalized-2", sourceId: "src-chain-2" }]);
 await write("provenance-label.json", untrusted);
 await write("wwep-evidence.schema.json", await read("walletwall://schemas/evidence"));
-await write("wwep-claims.json", await read("walletwall://schemas/claims"));
 
 // The upstream skill's reference files are the exact bytes its server serves for the resources the skill names
 // (upstream scripts/skill-references.ts). Copy them, beside the fixtures, only after comparing each with this engine.
