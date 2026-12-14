@@ -32,7 +32,9 @@ and output schemas. [OpenAI tool guidelines](https://developers.openai.com/plugi
 
 Run `npm ci --ignore-scripts`, `npm run verify`, and `npm run audit:closure`.
 The build regenerates `dist/fixtures/` using the bundled engine and
-Copilot conformance corpus. All wallet measurements are synthetic.
+Copilot conformance corpus. It copies the upstream skill's reference files to
+`dist/skill-references/` only after comparing each, byte for byte, with the
+resource the bundled engine serves. All wallet measurements are synthetic.
 `plugin/review-cases.json` contains the exact prompts and portable manifest
 field inputs. These checks run the official SDK over local HTTP and compare
 the engine results against the pinned stdio process.

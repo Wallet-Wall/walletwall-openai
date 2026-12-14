@@ -32,6 +32,7 @@ const paths = [
   "conformance",
   "plugin/server/walletwall-mcp.mjs",
   "plugin/skills/vault-readiness/SKILL.md",
+  "plugin/skills/vault-readiness/references",
   "docs/claude-directory/icon.png",
   "security/bundle.sha512",
   "security/tool-manifest.sha512",
